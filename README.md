@@ -20,3 +20,7 @@ Variables & Styles to JSON — Figma 플러그인
 
 ※ 폴더를 다른 위치로 옮기면 3~4번(Import)을 다시 해야 합니다.
 ```
+
+## License
+
+[MIT](LICENSE)
