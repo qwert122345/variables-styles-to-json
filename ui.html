@@ -1,0 +1,320 @@
+<style>
+  * { box-sizing: border-box; }
+  /* Scrollbars follow Figma's theme: Figma sets figma-dark / figma-light on <html> when themeColors is on. */
+  html.figma-dark { color-scheme: dark; }
+  html.figma-light { color-scheme: light; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--figma-color-text) 22%, transparent); border: 2px solid transparent; border-radius: 6px; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--figma-color-text) 38%, transparent); }
+  body { font: 12px/1.4 Inter, system-ui, sans-serif; margin: 0; color: var(--figma-color-text); background: var(--figma-color-bg); height: 100vh; display: flex; overflow: hidden; }
+
+  aside { width: 300px; border-right: 1px solid var(--figma-color-border); display: flex; flex-direction: column; }
+  .aside-content { padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+  .aside-footer { padding: 12px; border-top: 1px solid var(--figma-color-border); display: flex; flex-direction: column; gap: 8px; align-items: center; }
+
+  main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .main-toolbar { padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--figma-color-border); min-height: 53px; }
+  .main-content { flex: 1; padding: 12px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+  .main-footer { padding: 8px 28px 8px 12px; border-top: 1px solid var(--figma-color-border); font-size: 11px; color: var(--figma-color-text-secondary); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  h3 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--figma-color-text-secondary); margin: 0; }
+  .section-actions { display: flex; align-items: center; gap: 6px; }
+
+  input[type=checkbox] { margin: 0; accent-color: var(--figma-color-bg-brand); flex-shrink: 0; cursor: pointer; }
+  label.row { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; cursor: pointer; }
+  label.row input { margin-top: 2px; }
+  .row-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .row-name-wrap { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .name, .row-bottom { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .count { font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .meta { color: var(--figma-color-text-secondary); font-size: 11px; }
+  .ext { background: var(--figma-color-bg-secondary); color: var(--figma-color-text-brand); font-size: 9px; padding: 1px 4px; border-radius: 4px; text-transform: uppercase; font-weight: 600; letter-spacing: .02em; flex-shrink: 0; }
+  .nested-children { margin-left: 20px; padding-left: 8px; border-left: 1px solid var(--figma-color-border); margin-top: 2px; display: flex; flex-direction: column; gap: 2px; }
+
+  select, button, input { font: inherit; color: inherit; }
+  input[type=text] { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--figma-color-border); background: var(--figma-color-bg); outline: none; }
+  input[type=text]:focus { border-color: var(--figma-color-border-selected); }
+  input[type=text]::placeholder { color: var(--figma-color-text-secondary); }
+  /* Preview selector keeps the original plugin style. */
+  select { width: auto; max-width: 50%; padding: 4px; border-radius: 6px; border: 1px solid var(--figma-color-border); background: var(--figma-color-bg); }
+  button { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--figma-color-border); background: var(--figma-color-bg-secondary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  button.primary { background: var(--figma-color-bg-brand); color: var(--figma-color-text-onbrand); border: none; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  .btn-full { width: 100%; padding: 8px; }
+  .btn-link { background: transparent; border: none; color: var(--figma-color-text-secondary); padding: 4px; font-size: 11px; }
+  .btn-link:hover:not(:disabled) { color: var(--figma-color-text); text-decoration: underline; }
+
+  .toolbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .chip { font-size: 11px; padding: 4px 8px; font-weight: 600; }
+  .chip.active { background: var(--figma-color-bg-selected); border-color: var(--figma-color-border-selected); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .dot.danger { background: var(--figma-color-text-danger); }
+  .dot.warning { background: var(--figma-color-text-warning); }
+
+  .preview { flex: 1; overflow: auto; background: var(--figma-color-bg-secondary); border: 1px solid var(--figma-color-border); border-radius: 6px; display: flex; align-items: flex-start; min-height: 0; }
+  .preview pre { margin: 0; padding: 8px; font: 11px/1.4 ui-monospace, Menlo, monospace; white-space: pre; }
+  .gutter { position: sticky; left: 0; min-height: 100%; background: var(--figma-color-bg); border-right: 1px solid var(--figma-color-border); color: var(--figma-color-text-secondary); text-align: right; user-select: none; }
+  .code { flex: 1; }
+  .empty { margin: auto; color: var(--figma-color-text-secondary); font-size: 11px; }
+  .k { color: var(--figma-color-text-brand); }
+  .n { color: var(--figma-color-text-warning); }
+  .p { color: var(--figma-color-text-secondary); }
+
+  .grip { position: fixed; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; color: var(--figma-color-text-secondary); touch-action: none; }
+  #warnings { flex: 1; overflow: auto; border: 1px solid var(--figma-color-border); border-radius: 6px; padding: 8px; display: none; }
+  .w { padding: 4px 0; border-bottom: 1px solid var(--figma-color-border); font-size: 11px; }
+  .w b { display: inline-block; min-width: 82px; font-weight: 600; }
+  .k-missing b, .k-broken-ref b, .k-mismatch b { color: var(--figma-color-text-danger); }
+  .k-external b, .k-skipped b, .k-duplicate b { color: var(--figma-color-text-warning); }
+</style>
+<aside>
+  <div class="aside-content">
+    <section>
+      <div class="section-header"><h3><label for="version">Version</label></h3></div>
+      <input type="text" id="version" placeholder="1.0.0" spellcheck="false" autocomplete="off">
+    </section>
+    <section>
+      <div class="section-header">
+        <h3>Variable collections</h3>
+        <div class="section-actions"><span class="meta count" id="colsCount"></span><input type="checkbox" id="colsAll" title="전체 선택"></div>
+      </div>
+      <div id="cols" class="meta">불러오는 중…</div>
+    </section>
+    <section>
+      <div class="section-header">
+        <h3>Styles</h3>
+        <div class="section-actions"><span class="meta count" id="stylesCount"></span><input type="checkbox" id="stylesAll" title="전체 선택"></div>
+      </div>
+      <div id="styles"></div>
+    </section>
+  </div>
+  <div class="aside-footer">
+    <button id="export" class="primary btn-full" disabled>Export</button>
+    <button id="dump" class="btn-link">Debug dump</button>
+  </div>
+</aside>
+<main>
+  <div class="main-toolbar">
+    <select id="view" style="display:none"></select>
+    <div class="toolbar-right">
+      <button id="tWarn" class="chip" style="display:none"></button>
+      <button id="download" class="primary" disabled>Download</button>
+    </div>
+  </div>
+  <div class="main-content">
+    <div class="preview" id="preview"><span class="empty">Export하면 결과가 여기에 표시됩니다.</span></div>
+    <div id="warnings"></div>
+  </div>
+  <div class="main-footer">
+    <span id="status"></span>
+    <span id="fileName"></span>
+  </div>
+</main>
+<svg class="grip" id="grip" viewBox="0 0 16 16" aria-label="창 크기 조절"><path d="M14 6 6 14M14 10l-4 4" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const send = (m) => parent.postMessage({ pluginMessage: m }, '*')
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+  const DANGER = ['missing', 'broken-ref', 'mismatch']
+  let files = [] // [{ name, text }]
+  let collectionOrder = [] // collection ids in Variables panel order
+
+  send({ type: 'init' })
+
+  onmessage = (e) => {
+    const msg = e.data.pluginMessage
+    if (!msg) return
+    if (msg.type === 'init-result') renderInit(msg.data)
+    if (msg.type === 'export-result') renderExport(msg.data)
+    if (msg.type === 'debug-result') {
+      files = [{ name: 'figma-debug-dump.json', text: JSON.stringify(msg.data, null, 2) }]
+      $('tWarn').style.display = 'none'
+      showItems([{ label: 'Debug dump', text: files[0].text }])
+      done('Debug dump 완료')
+    }
+    if (msg.type === 'error') {
+      $('preview').innerHTML = `<pre class="code">${esc(msg.message)}</pre>`
+      showWarnings(false)
+      done('오류 발생')
+    }
+  }
+
+  // ---------- sidebar ----------
+
+  const row = (attr, checked, name, count, sub, ext) => `
+    <label class="row"><input type="checkbox" ${attr}${checked ? ' checked' : ''}>
+      <div class="row-content">
+        <div class="row-top"><div class="row-name-wrap"><span class="name">${esc(name)}</span>${ext ? '<span class="ext">extends</span>' : ''}</div><span class="count meta">${count}</span></div>
+        ${sub ? `<div class="row-bottom meta">${esc(sub)}</div>` : ''}
+      </div>
+    </label>`
+
+  function renderInit({ collections, styles }) {
+    // Display nests extended collections under their parent (orphans stay top-level);
+    // the export keeps the Variables panel order (getLocalVariableCollectionsAsync order).
+    collectionOrder = collections.map((c) => c.id)
+    const ids = new Set(collectionOrder)
+    const html = (c) => {
+      const kids = collections.filter((k) => k.parentId === c.id)
+      const self = row(`data-col="${c.id}"`, true, c.name, c.variableCount, c.modes.join(', '), c.isExtension)
+      return kids.length ? `<div>${self}<div class="nested-children">${kids.map(html).join('')}</div></div>` : self
+    }
+    $('cols').className = ''
+    $('cols').innerHTML = collections.filter((c) => !c.parentId || !ids.has(c.parentId)).map(html).join('') || '<span class="meta">로컬 변수 컬렉션 없음</span>'
+    $('styles').innerHTML = ['color', 'text', 'effect', 'grid'].map((k) => row(`data-style="${k}"`, styles[k] > 0, k[0].toUpperCase() + k.slice(1), styles[k], '', false)).join('')
+    syncAll()
+    $('export').disabled = false
+  }
+
+  // Header "select all" checkboxes + selected/total counts.
+  function syncAll() {
+    for (const [box, count, sel] of [['colsAll', 'colsCount', '[data-col]'], ['stylesAll', 'stylesCount', '[data-style]']]) {
+      const all = [...document.querySelectorAll(sel)]
+      const on = all.filter((i) => i.checked).length
+      $(count).textContent = `${on}/${all.length}`
+      $(box).checked = all.length > 0 && on === all.length
+      $(box).indeterminate = on > 0 && on < all.length
+    }
+  }
+  document.addEventListener('change', (e) => {
+    const t = e.target
+    if (t.id === 'colsAll' || t.id === 'stylesAll')
+      document.querySelectorAll(t.id === 'colsAll' ? '[data-col]' : '[data-style]').forEach((i) => (i.checked = t.checked))
+    if (t.type === 'checkbox') syncAll()
+  })
+
+  function busy(text) {
+    $('status').textContent = text
+    $('export').disabled = $('dump').disabled = true
+  }
+  function done(text) {
+    $('status').textContent = text
+    $('export').disabled = $('dump').disabled = false
+    $('download').disabled = !files.length
+    $('fileName').textContent = files[0]?.name ?? ''
+  }
+
+  $('export').onclick = () => {
+    busy('Export 중…')
+    const styles = {}
+    document.querySelectorAll('[data-style]').forEach((i) => (styles[i.dataset.style] = i.checked))
+    const checked = new Set([...document.querySelectorAll('[data-col]:checked')].map((i) => i.dataset.col))
+    send({ type: 'export', options: { collectionIds: collectionOrder.filter((id) => checked.has(id)), styles } })
+  }
+  $('dump').onclick = () => { busy('수집 중…'); send({ type: 'debug-dump' }) }
+
+  // ---------- results ----------
+
+  // The JSON "version" comes from the sidebar field (default 1.0.0) and is applied here,
+  // so changing it after an export updates the preview and download without re-exporting.
+  const DEFAULT_VERSION = '1.0.0'
+  let exportedDoc = null
+  const docText = () => {
+    exportedDoc.version = $('version').value.trim() || DEFAULT_VERSION
+    return JSON.stringify(exportedDoc, null, 2)
+  }
+  let versionTimer = 0
+  $('version').addEventListener('input', () => {
+    clearTimeout(versionTimer)
+    versionTimer = setTimeout(() => {
+      if (!exportedDoc || files[0]?.name !== 'tokens.json') return
+      files[0].text = items[0].text = docText()
+      if ($('view').value === '0') preview(0, true)
+    }, 300)
+  })
+
+  function renderExport({ doc, warnings }) {
+    exportedDoc = doc
+    files = [{ name: 'tokens.json', text: docText() }]
+    const count = (g) => g.modes[0]?.variables.length ?? 0
+    const items = [{ label: '전체', text: files[0].text }]
+    for (const g of doc.variables) items.push({ group: 'Variables', label: `${g.name} · ${count(g)}`, get: () => g })
+    for (const g of doc.styles) items.push({ group: 'Styles', label: `${g.name} · ${count(g)}`, get: () => g })
+    showItems(items)
+
+    const danger = warnings.filter((w) => DANGER.includes(w.kind)).length
+    const warn = warnings.length - danger
+    $('tWarn').innerHTML = `${danger ? `<span class="dot danger"></span>${danger}` : ''} ${warn ? `<span class="dot warning"></span>${warn}` : ''} Warnings`
+    $('tWarn').style.display = warnings.length ? '' : 'none'
+    $('warnings').innerHTML = warnings
+      .map((w) => `<div class="w k-${w.kind}"><b>${w.kind}</b> ${esc(w.message)}${w.path ? ` <span class="meta">— ${esc(w.path)}</span>` : ''}</div>`)
+      .join('')
+    const broken = warnings.filter((w) => w.kind === 'broken-ref').length
+    done(`완료${warnings.length ? ` · 경고 ${warnings.length}` : ''}${broken ? ` (깨진 참조 ${broken})` : ''}`)
+  }
+
+  // Preview items: { group?, label, get() → object } or { text }; stringified lazily since the full doc can be large.
+  let items = []
+  function showItems(list) {
+    items = list
+    let html = '', group
+    list.forEach((it, i) => {
+      if (it.group !== group) {
+        if (group) html += '</optgroup>'
+        if (it.group) html += `<optgroup label="${esc(it.group)}">`
+        group = it.group
+      }
+      html += `<option value="${i}">${esc(it.label)}</option>`
+    })
+    $('view').innerHTML = html + (group ? '</optgroup>' : '')
+    $('view').style.display = list.length > 1 ? '' : 'none'
+    preview(0)
+  }
+
+  // Syntax colouring is skipped for very large previews to keep the iframe responsive.
+  const HIGHLIGHT_LIMIT = 400000
+  function highlight(text) {
+    if (text.length > HIGHLIGHT_LIMIT) return esc(text)
+    return esc(text).replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)?|\b(true|false|null)\b|(-?\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b)|([{}\[\],])/g, (m, str, colon, lit, num, punct) =>
+      str ? (colon ? `<span class="k">${str}</span><span class="p">${colon}</span>` : str) : lit || num ? `<span class="n">${lit || num}</span>` : `<span class="p">${punct}</span>`,
+    )
+  }
+  function preview(i, keepScroll = false) {
+    const it = items[i]
+    const top = $('preview').scrollTop
+    it.text ??= JSON.stringify(it.get(), null, 2)
+    const lines = it.text.split('\n').length
+    $('preview').innerHTML = `<pre class="gutter">${Array.from({ length: lines }, (_, n) => n + 1).join('\n')}</pre><pre class="code">${highlight(it.text)}</pre>`
+    $('preview').scrollTop = keepScroll ? top : 0
+    if (!keepScroll) showWarnings(false)
+  }
+  $('view').onchange = () => preview($('view').value)
+
+  function showWarnings(on) {
+    $('tWarn').classList.toggle('active', on)
+    $('preview').style.display = on ? 'none' : ''
+    $('warnings').style.display = on ? 'block' : 'none'
+  }
+  $('tWarn').onclick = () => showWarnings(!$('tWarn').classList.contains('active'))
+
+  // Corner grip: drag to resize the plugin window (code.ts clamps to the minimum and saves on release).
+  $('grip').addEventListener('pointerdown', (e) => {
+    const grip = e.currentTarget
+    const start = { x: e.screenX, y: e.screenY, w: innerWidth, h: innerHeight }
+    let frame = 0, size = null
+    const sizeAt = (ev) => ({ width: start.w + ev.screenX - start.x, height: start.h + ev.screenY - start.y })
+    const move = (ev) => {
+      size = sizeAt(ev)
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; send({ type: 'resize', ...size }) })
+    }
+    const up = (ev) => {
+      grip.removeEventListener('pointermove', move)
+      grip.removeEventListener('pointerup', up)
+      cancelAnimationFrame(frame)
+      send({ type: 'resize', ...sizeAt(ev), save: true })
+    }
+    grip.setPointerCapture(e.pointerId)
+    grip.addEventListener('pointermove', move)
+    grip.addEventListener('pointerup', up)
+  })
+
+  $('download').onclick = () => {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([files[0].text], { type: 'application/json' }))
+    a.download = files[0].name
+    a.click()
+  }
+</script>
